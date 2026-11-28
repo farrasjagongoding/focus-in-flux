@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Uji font Raleway</title>
+<style>
+    body { font-family: sans-serif; margin: 24px; background: #fdf6ea; color: #222; }
+    h1 { font-size: 20px; }
+    p.note { max-width: 760px; line-height: 1.5; }
+    table { border-collapse: collapse; width: 100%; max-width: 980px; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #e0cfae; vertical-align: middle; }
+    th { font-size: 13px; color: #6b5640; }
+    .file { font-family: monospace; font-size: 13px; }
+    .sample { font-size: 34px; white-space: nowrap; }
+    .bad { color: #b00020; font-weight: bold; }
+    .guess { font-weight: bold; }
+</style>
+</head>
+<body>
+
+<h1>Uji font Raleway</h1>
+<p class="note">
+    Halaman ini memuat setiap file font satu per satu, menampilkannya, dan mengukur
+    ketebalan goresan huruf "I". Urutan <b>ketebalan</b> (kolom "Ink") menunjukkan
+    weight asli file, apa pun nama filenya. Makin besar angkanya, makin tebal.
+</p>
+
+<table>
+    <thead>
+        <tr><th>File</th><th>Contoh</th><th>Ink</th><th>Perkiraan weight</th></tr>
+    </thead>
+    <tbody id="rows"></tbody>
+</table>
+
+<script>
+/* ISI DAFTAR INI dengan nama file di assets/fonts/ (tanpa file Italic) */
+var FONT_FILES = [
+    'Raleway-Thin.ttf',
+    'Raleway-ExtraLight.ttf',
+    'Raleway-Light.ttf',
+    'Raleway-Regular.ttf',
+    'Raleway-Medium.ttf',
+    'Raleway-SemiBold.ttf',
+    'Raleway-Bold.ttf',
+    'Raleway-ExtraBold.ttf',
+    'Raleway-Black.ttf'
+];
+var FONT_DIR = 'assets/fonts/';
+
+var WEIGHT_NAMES = ['Thin (100)', 'ExtraLight (200)', 'Light (300)', 'Regular (400)',
+                    'Medium (500)', 'SemiBold (600)', 'Bold (700)', 'ExtraBold (800)', 'Black (900)'];
+
+var rowsEl = document.getElementById('rows');
+var results = [];
+
+function measureInk(family) {
+    var c = document.createElement('canvas');
+    c.width = 200; c.height = 260;
+    var ctx = c.getContext('2d');
+    ctx.fillStyle = '#000';
+    ctx.font = '200px "' + family + '"';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillText('I', 40, 210);
+    var d = ctx.getImageData(0, 0, c.width, c.height).data;
+    var n = 0;
+    for (var i = 3; i < d.length; i += 4) if (d[i] > 128) n++;
+    return n;
+}
+
+function addRow(file) {
+    var tr = document.createElement('tr');
+    tr.innerHTML = '<td class="file"></td><td class="sample">Siapkan Headphone 0123</td><td class="ink">…</td><td class="guess">…</td>';
+    tr.children[0].textContent = file;
+    rowsEl.appendChild(tr);
+    return tr;
+}
+
+var loads = FONT_FILES.map(function (file, i) {
+    var family = 'rwtest' + i;
+    var tr = addRow(file);
+    var ff = new FontFace(family, 'url(' + FONT_DIR + file + ')');
+    return ff.load().then(function (loaded) {
+        document.fonts.add(loaded);
+        tr.children[1].style.fontFamily = '"' + family + '"';
+        var ink = measureInk(family);
+        tr.children[2].textContent = ink;
+        results.push({ tr: tr, ink: ink });
+    }).catch(function () {
+        tr.children[1].textContent = '(tidak termuat)';
+        tr.children[2].innerHTML = '<span class="bad">gagal</span>';
+        tr.children[3].textContent = 'cek nama / lokasi file';
+    });
+});
+
+Promise.all(loads).then(function () {
+    var sorted = results.slice().sort(function (a, b) { return a.ink - b.ink; });
+    sorted.forEach(function (r, idx) {
+        r.tr.children[3].textContent = (sorted.length === WEIGHT_NAMES.length)
+            ? WEIGHT_NAMES[idx]
+            : 'urutan ke-' + (idx + 1) + ' dari tipis ke tebal';
+    });
+});
+</script>
+</body>
+</html>
