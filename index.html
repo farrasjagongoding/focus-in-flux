@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+    <title>Focus in Flux</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="stage">
+    <div id="canvas" data-current="home">
+
+        <!-- Backdrop -->
+        <div class="backdrop">
+            <img class="bg" src="assets/images/background-home.webp" alt="">
+            <img class="sun" src="assets/images/sun.webp" alt="">
+            <div class="veil"></div>
+        </div>
+
+
+        <!-- Layar Home -->
+        <section class="screen screen--home is-active" data-screen="home">
+            <img class="logo" src="assets/images/logo.webp" alt="Gredupedia" data-goto="home">
+            <p class="header-tag">Focus in Flux</p>
+            <div class="line line--top"></div>
+            <div class="line line--bottom"></div>
+            <p class="eyebrow">PENGALAMAN INTERAKTIF</p>
+            <h1 class="main-title">Hello , Welcome to Focus in Flux !</h1>
+            <div class="gold-line"></div>
+            <p class="subtitle">Dengarkan suasananya. Temukan fokusmu.</p>
+            <button class="next-btn" type="button" data-next aria-label="Lanjut">
+                <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 24h31M28 13l11 11-11 11"/></svg>
+            </button>
+        </section>
+
+        <!-- Layar 2 Sapaan -->
+        <section class="screen screen--sapaan" data-screen="sapaan">
+            <img class="logo" src="assets/images/logo.webp" alt="Gredupedia" data-goto="home">
+            <p class="header-tag">Focus in Flux</p>
+            <div class="line line--top"></div>
+            <div class="line line--bottom"></div>
+            <h2 class="page-title">Selamat datang !</h2>
+            <div class="greet-card">
+                <h3 class="greet-title">Salam kenal, aku Mirah!</h3>
+                <p class="greet-text">Hari ini aku akan memandumu melewati tantangan<br>fokus dengan berbagai suara lingkungan.<br>Simak aturan mainnya dulu ya!</p>
+            </div>
+            <img class="character character--sapaan" src="assets/images/character-guide.webp" alt="">
+            <button class="next-btn" type="button" data-next aria-label="Lanjut">
+                <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 24h31M28 13l11 11-11 11"/></svg>
+            </button>
+        </section>
+
+        <!-- Layar 2 Petunjuk Penggunaan -->
+        <section class="screen screen--guide" data-screen="guide">
+            <img class="logo" src="assets/images/logo.webp" alt="Gredupedia" data-goto="home">
+            <p class="header-tag">Focus in Flux</p>
+            <div class="line line--top"></div>
+            <div class="line line--bottom"></div>
+            <h2 class="page-title">Tiga langkah sebelum mulai</h2>
+            <div class="guide-card">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <p class="step-text">
+                        <strong>Siapkan Headphone:</strong> Pasang headphone agar setiap<br>suara terdengar jelas.
+                    </p>
+                </div>
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <p class="step-text">
+                        <strong>Tentukan Suasana:</strong> Pilih satu tombol suasana (ruang<br>kerja tenang, diskusi ramai, atau kegiatan lapangan).
+                    </p>
+                </div>
+
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <p class="step-text">
+                        <strong>Pecahkan Tantangan:</strong> Dengarkan brief lewat<br>headphone dan pilih jawaban yang paling tepat.
+                    </p>
+                </div>
+            </div>
+
+            <img class="character character--guide" src="assets/images/character-guide.webp" alt="">
+
+            <button class="next-btn" type="button" data-next aria-label="Lanjut">
+                <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 24h31M28 13l11 11-11 11"/></svg>
+            </button>
+        </section>
+
+        <!-- Layar 3 Pilih Audio -->
+        <section class="screen screen--audio" data-screen="audio">
+            <img class="logo" src="assets/images/logo.webp" alt="Gredupedia" data-goto="home">
+            <p class="header-tag">Focus in Flux</p>
+            <div class="line line--top"></div>
+            <div class="line line--bottom"></div>
+            <h2 class="page-title">Pilih Audio Suasana yang Kamu inginkan</h2>
+            <button class="audio-item audio-item--1" type="button" data-audio="assets/audio/detik-jam.mp3" data-mood="Hening (Silent)">
+                <span class="audio-icon" aria-hidden="true"></span>
+                <span class="audio-label">Jam berdetak pelan</span>
+            </button>
+
+            <button class="audio-item audio-item--2" type="button" data-audio="assets/audio/hujan.mp3" data-mood="Tenang (Calm)">
+                <span class="audio-icon" aria-hidden="true"></span>
+                <span class="audio-label">Rintik hujan</span>
+            </button>
+
+            <button class="audio-item audio-item--3" type="button" data-audio="assets/audio/tempat-kerja.mp3" data-mood="Agak Ramai (Moderate)">
+                <span class="audio-icon" aria-hidden="true"></span>
+                <span class="audio-label">Aktivitas kantor</span>
+            </button>
+
+            <button class="audio-item audio-item--4" type="button" data-audio="assets/audio/ramai.mp3" data-mood="Ramai (Crowded)">
+                <span class="audio-icon" aria-hidden="true"></span>
+                <span class="audio-label">Orang berdiskusi</span>
+            </button>
+
+            <button class="audio-item audio-item--5" type="button" data-audio="assets/audio/jalanan.mp3" data-mood="Bising (Noisy) ">
+                <span class="audio-icon" aria-hidden="true"></span>
+                <span class="audio-label">Kemacetan di kota</span>
+            </button>
+
+            <button class="audio-go audio-go--1" type="button" data-index="0" aria-label="Pilih Audio Pembelajaran 1">
+                <span>Pilih</span>
+                <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 24h31M28 13l11 11-11 11"/></svg>
+            </button>
+            <button class="audio-go audio-go--2" type="button" data-index="1" aria-label="Pilih Audio Pembelajaran 2">
+                <span>Pilih</span>
+                <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 24h31M28 13l11 11-11 11"/></svg>
+            </button>
+            <button class="audio-go audio-go--3" type="button" data-index="2" aria-label="Pilih Audio Pembelajaran 3">
+                <span>Pilih</span>
+                <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 24h31M28 13l11 11-11 11"/></svg>
+            </button>
+            <button class="audio-go audio-go--4" type="button" data-index="3" aria-label="Pilih Audio Pembelajaran 4">
+                <span>Pilih</span>
+                <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 24h31M28 13l11 11-11 11"/></svg>
+            </button>
+            <button class="audio-go audio-go--5" type="button" data-index="4" aria-label="Pilih Audio Pembelajaran 5">
+                <span>Pilih</span>
+                <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 24h31M28 13l11 11-11 11"/></svg>
+            </button>
+
+            <img class="character character--audio" src="assets/images/character-audio.webp" alt="">
+        </section>
+
+        <!-- Layar 4 Quiz -->
+        <section class="screen screen--quiz" data-screen="quiz">
+            <img class="logo" src="assets/images/logo.webp" alt="Gredupedia" data-goto="home">
+            <p class="header-tag">Focus in Flux</p>
+            <div class="line line--top"></div>
+            <div class="line line--bottom"></div>
+            <h2 class="page-title">Pecahkan Soal Berikut</h2>
+            <div class="quiz-card">
+                <p class="quiz-text" id="quizText"></p>
+                <button class="quiz-option quiz-option--a" type="button" data-index="0"></button>
+                <button class="quiz-option quiz-option--b" type="button" data-index="1"></button>
+                <button class="quiz-option quiz-option--c" type="button" data-index="2"></button>
+                <button class="quiz-option quiz-option--d" type="button" data-index="3"></button>
+            </div>
+            <p class="quiz-number" id="quizNumber">01</p>
+            <p class="quiz-total" id="quizTotal">DARI 5 SOAL</p>
+            <div class="quiz-progress" id="quizProgress"></div>
+            <img class="character character--quiz" src="assets/images/character-audio.webp" alt="">
+        </section>
+
+        <!-- Layar 5 Hasil -->
+        <section class="screen screen--result" data-screen="result">
+            <img class="logo" src="assets/images/logo.webp" alt="Gredupedia" data-goto="home">
+            <p class="header-tag">Focus in Flux</p>
+            <div class="line line--top"></div>
+            <div class="line line--bottom"></div>
+            <h2 class="result-title">Misi Selesai! Hebat, Kamu Berhasil Menuntaskannya !</h2>
+            <div class="result-card"></div>
+            <button class="result-home-btn" id="btnResultHome">
+                Kembali ke Beranda
+            </button>
+            <div class="result-score">
+                <span class="result-score-label">Skor Ketelitianmu:</span>
+                <span class="result-score-value"><span id="resultScore"></span>/<span id="resultTotal"></span></span>
+            </div>
+            <p class="result-mood">Suasana yang dicoba: <span id="resultMood"></span></p>
+            <div class="result-divider"></div>
+            <p class="result-text">Bagaimana rasanya mengerjakan tugas di tengah suasana tadi? Ingat ya, hasil ini<br><strong>bukan</strong> untuk menentukan gaya belajar atau suasana terbaikmu. Tantangan ini<br>mengajak kita menyadari bahwa setiap kondisi punya tantangannya sendiri, dan kita<br>tetap punya tanggung jawab untuk fokus menyelesaikannya!</p>
+        </section>
+
+    </div>
+</div>
+
+<script src="quiz-data.js"></script>    
+<script src="script.js"></script>
+</body>
+</html>
