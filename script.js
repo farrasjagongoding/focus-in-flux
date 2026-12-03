@@ -43,7 +43,7 @@
     }
     
     /* MUSIK LATAR */
-    var BGM_SRC = 'assets/audio/audio-karya-rev.mpeg';
+    var BGM_SRC = 'assets/audio/audio-karya-rev.mp3';
     var BGM_VOLUME = 0.6;                                   
     var BGM_SCREENS = ['home', 'sapaan', 'guide', 'result'];
 
