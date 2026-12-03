@@ -41,6 +41,72 @@
             p.catch(function (err) { console.warn('Audio gagal diputar:', err); });
         }
     }
+    
+    /* MUSIK LATAR */
+    var BGM_SRC = 'assets/audio/audio-karya-rev.mpeg';
+    var BGM_VOLUME = 0.6;                                   
+    var BGM_SCREENS = ['home', 'sapaan', 'guide', 'result'];
+
+    var bgm = new Audio(BGM_SRC);
+    bgm.loop = true;
+    bgm.preload = 'auto';
+
+    var bgmFadeTimer = null;
+
+    function fadeBgm(target, ms, done) {
+        clearInterval(bgmFadeTimer);
+        var steps = 20;
+        var start = bgm.volume;
+        var i = 0;
+        bgmFadeTimer = setInterval(function () {
+            i++;
+            bgm.volume = Math.max(0, Math.min(1, start + (target - start) * (i / steps)));
+            if (i >= steps) {
+                clearInterval(bgmFadeTimer);
+                if (done) done();
+            }
+        }, ms / steps);
+    }
+
+    function startBgm(onPlaying) {
+        if (bgm.paused) bgm.volume = 0;
+        var p = bgm.play();
+        if (p && p.then) {
+            p.then(function () {
+                fadeBgm(BGM_VOLUME, 900);
+                if (onPlaying) onPlaying();
+            }).catch(function () {});           
+        }
+    }
+
+    function stopBgm() {
+        fadeBgm(0, 500, function () { bgm.pause(); });
+    }
+
+    var UNLOCK_EVENTS = ['pointerdown', 'mousedown', 'touchend', 'click', 'keydown'];
+
+    function removeUnlockListeners() {
+        UNLOCK_EVENTS.forEach(function (ev) {
+            document.removeEventListener(ev, unlockBgm, true);
+        });
+    }
+    function unlockBgm() {
+        if (BGM_SCREENS.indexOf(current) === -1) return;
+        startBgm(removeUnlockListeners);
+    }
+    UNLOCK_EVENTS.forEach(function (ev) {
+        document.addEventListener(ev, unlockBgm, true);
+    });
+
+    startBgm(removeUnlockListeners);
+
+    document.addEventListener('visibilitychange', function () {
+        if (document.hidden) {
+            bgm.pause();
+        } else if (BGM_SCREENS.indexOf(current) > -1) {
+            startBgm();
+        }
+    });
 
     /* Navigasi Layar */
     var order = ['home', 'sapaan', 'guide', 'audio', 'quiz', 'result'];
@@ -62,8 +128,10 @@
         if (name === 'audio') resetPreview();
         if (name !== 'quiz') stopAudio();       
         if (name === 'quiz') startQuiz();
+        if (name === 'result') bgm.currentTime = 0;
         current = name;
         canvas.setAttribute('data-current', name);
+        if (BGM_SCREENS.indexOf(name) > -1) startBgm(); else stopBgm();
         screens.forEach(function (s) {
             s.classList.toggle('is-active', s.getAttribute('data-screen') === name);
         });
