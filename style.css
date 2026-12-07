@@ -492,10 +492,10 @@ html, body {
 .audio-go--5 { top: 635px; }
 
 .character--audio {
-    left: 947px;
-    top: 403px;
-    width: 180px;
-    height: 282px;
+    left: 896px;
+    top: 210px;
+    width: 307px;
+    height: 567px;
 }
 
 /* Quiz */
@@ -542,8 +542,14 @@ html, body {
     display: flex;
     align-items: center;
     cursor: pointer;
-    white-space: nowrap;
+    white-space: normal;
+    line-height: 1.2;
 }
+.quiz-option.is-long {
+    font-size: 18px;
+    padding-right: 14px;
+}
+
 .quiz-option--a { left: 37px;  top: 273px; }
 .quiz-option--b { left: 37px;  top: 358px; }
 .quiz-option--c { left: 486px; top: 273px; }
@@ -594,10 +600,12 @@ html, body {
 }
 
 .character--quiz {
-    left: 1049px;
-    top: 423px;
-    width: 172px;
-    height: 272px;
+    pointer-events: none;
+    z-index: 2;
+    left: 1034px;
+    top: 385px;
+    width: 203px;
+    height: 375px;
 }
 
 .quiz-card,
@@ -607,6 +615,51 @@ html, body {
 .quiz-card.is-swapping,
 .quiz-number.is-swapping {
     opacity: 0;
+}
+.quiz-timer {
+    position: absolute;
+    left: 1034px;
+    top: 346px;
+    font-size: 22px;
+    font-weight: 700;
+    font-variant-numeric: lining-nums tabular-nums;  /* angka sejajar & lebarnya tetap */
+    z-index: 3;
+}
+
+.quiz-back {
+    position: absolute;
+    right: 45px;
+    top: 734px;
+
+    width: 52px;
+    height: 52px;
+    padding: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border: none;
+    background: none;
+    color: var(--text-color);
+
+    cursor: pointer;
+    z-index: 5;
+}
+
+.quiz-back svg {
+    width: 40px;
+    height: 40px;
+    animation: nudge-back 2.4s ease-in-out infinite;
+}
+
+@keyframes nudge-back {
+    0%, 60%, 100% { translate: 0 0; }
+    80% { translate: -6px 0; }
+}
+
+.quiz-back.is-hidden {
+    visibility: hidden;
 }
 
 /* Hasil (skor) */

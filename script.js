@@ -19,6 +19,46 @@
     window.addEventListener('orientationchange', fitCanvas);
     fitCanvas();
 
+    /* Sound effect klik: dibuat secara sintetis agar aplikasi tetap offline
+       dan tidak membutuhkan file audio tambahan. */
+    var clickAudioContext = null;
+    var lastClickSoundAt = 0;
+
+    function playClickSound() {
+        var AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+
+        try {
+            if (!clickAudioContext) clickAudioContext = new AudioContextClass();
+            if (clickAudioContext.state === 'suspended') {
+                clickAudioContext.resume().catch(function () {});
+            }
+
+            var now = clickAudioContext.currentTime;
+            if (now - lastClickSoundAt < 0.045) return;
+            lastClickSoundAt = now;
+
+            var oscillator = clickAudioContext.createOscillator();
+            var gain = clickAudioContext.createGain();
+            oscillator.type = 'sine';
+            oscillator.frequency.setValueAtTime(740, now);
+            oscillator.frequency.exponentialRampToValueAtTime(520, now + 0.045);
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.exponentialRampToValueAtTime(0.12, now + 0.006);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.055);
+            oscillator.connect(gain);
+            gain.connect(clickAudioContext.destination);
+            oscillator.start(now);
+            oscillator.stop(now + 0.06);
+        } catch (err) {
+            console.warn('Sound effect klik tidak dapat diputar:', err);
+        }
+    }
+
+    document.addEventListener('click', function (e) {
+        if (e.target.closest('button, [data-goto], [data-next]')) playClickSound();
+    }, true);
+
     /* Audio Suasana */
     var LOOP_AUDIO = true;              
     var CONTINUE_AUDIO_IN_QUIZ = true;  
@@ -42,7 +82,7 @@
         }
     }
     
-    /* MUSIK LATAR */
+    /* Musik Latar */
     var BGM_SRC = 'assets/audio/audio-karya-rev.mp3';
     var BGM_VOLUME = 0.6;                                   
     var BGM_SCREENS = ['home', 'sapaan', 'guide', 'result'];
@@ -120,8 +160,9 @@
     var navLocked = false;
     var NAV_LOCK_MS = 700;      
 
-    function go(name) {
-        if (!hasScreen(name) || name === current || navLocked) return;
+    function go(name, force) {
+        if (!hasScreen(name) || name === current || (!force && navLocked)) return;
+        if (current === 'quiz' && name !== 'quiz') stopTimer();   
         navLocked = true;
         setTimeout(function () { navLocked = false; }, NAV_LOCK_MS);
 
@@ -171,7 +212,7 @@
     document.querySelectorAll('[data-goto]').forEach(function (el) {
         el.addEventListener('click', function (e) {
             e.stopPropagation();
-            go(el.getAttribute('data-goto'));
+            go(el.getAttribute('data-goto'), true);
         });
     });
     
@@ -201,6 +242,7 @@
     var previewTimer = null;
     var previewBtn = null;
     var selectedMood = '';
+    var selectedSet = '';
 
     function resetPreview() {
         clearTimeout(previewTimer);
@@ -211,7 +253,10 @@
 
     function continueToQuiz(btn) {
         if (btn && previewBtn !== btn) startPreview(btn);   
-        if (btn) selectedMood = btn.getAttribute('data-mood') || '';
+        if (btn) {
+            selectedMood = btn.getAttribute('data-mood') || '';
+            selectedSet = btn.getAttribute('data-set') || '';
+        }
         clearTimeout(previewTimer);
         previewTimer = null;
         audioButtons.forEach(function (b) { b.classList.remove('is-playing'); });
@@ -236,6 +281,7 @@
         if (currentAudio) currentAudio.loop = true;     
         previewBtn = btn;
         selectedMood = btn.getAttribute('data-mood') || '';
+        selectedSet = btn.getAttribute('data-set') || '';
         btn.classList.add('is-playing');
     }
 
@@ -266,18 +312,57 @@
         });
     });
 
-    /*  Quiz */
-    var data = window.QUIZ_DATA || [];
+    /* Quiz */
+    var QUIZ_DEFAULT_SECONDS = 300;    
+
+    var data = [];                     
     var quizIndex = 0;
     var answers = [];
+    var quizSeconds = QUIZ_DEFAULT_SECONDS;
+    var quizUsed = 0;
+    var swapping = false;
 
     var elText = document.getElementById('quizText');
     var elNumber = document.getElementById('quizNumber');
     var elTotal = document.getElementById('quizTotal');
     var elProgress = document.getElementById('quizProgress');
+    var elTimer = document.getElementById('quizTimer');
+    var elBack = document.getElementById('quizBack');
+    var elCard = document.querySelector('.quiz-card');
     var elOptions = Array.prototype.slice.call(document.querySelectorAll('.quiz-option'));
 
     function pad2(n) { return n < 10 ? '0' + n : String(n); }
+    function fmtTime(s) { return pad2(Math.floor(s / 60)) + ':' + pad2(s % 60); }
+
+    /* ---- timer total untuk seluruh soal ---- */
+    var timerEnd = 0;
+    var timerId = null;
+
+    function stopTimer() {
+        clearInterval(timerId);
+        timerId = null;
+    }
+
+    function tickTimer() {
+        var left = Math.max(0, Math.ceil((timerEnd - Date.now()) / 1000));
+        elTimer.textContent = fmtTime(left);
+        if (left <= 0) finishQuiz();            /* waktu habis: langsung ke hasil */
+    }
+
+    function startTimer(seconds) {
+        stopTimer();
+        quizSeconds = seconds;
+        timerEnd = Date.now() + seconds * 1000;
+        elTimer.textContent = fmtTime(seconds);
+        timerId = setInterval(tickTimer, 250);
+    }
+
+    /* ---- paket soal ---- */
+    function currentSet() {
+        var sets = window.QUIZ_SETS || {};
+        if (selectedSet && sets[selectedSet]) return sets[selectedSet];
+        return { mood: selectedMood || 'Suasana', duration: QUIZ_DEFAULT_SECONDS, questions: [] };
+    }
 
     function renderQuiz() {
         var q = data[quizIndex];
@@ -289,7 +374,10 @@
 
         elOptions.forEach(function (btn, i) {
             btn.textContent = LETTERS[i] + '. ' + q.options[i];
+            btn.classList.toggle('is-selected', answers[quizIndex] === LETTERS[i]);
         });
+
+        elBack.classList.toggle('is-hidden', quizIndex === 0);
 
         if (elProgress.children.length !== data.length) {
             elProgress.innerHTML = '';
@@ -304,15 +392,13 @@
         });
     }
 
-    var elCard = document.querySelector('.quiz-card');
-    var swapping = false;
-
-    function swapToNext() {
+    /* pindah soal (maju atau mundur) dengan fade */
+    function swapTo(newIndex) {
         swapping = true;
         elCard.classList.add('is-swapping');
         elNumber.classList.add('is-swapping');
         setTimeout(function () {
-            quizIndex++;
+            quizIndex = newIndex;
             renderQuiz();
             elCard.classList.remove('is-swapping');
             elNumber.classList.remove('is-swapping');
@@ -320,29 +406,32 @@
         }, 200);
     }
 
-    function clearResult() {
-        document.getElementById('resultScore').textContent = '';
-        document.getElementById('resultTotal').textContent = '';
-        document.getElementById('resultMood').textContent = '';
-    }
-
     function startQuiz() {
+        var set = currentSet();
+        data = set.questions || [];
+        if (!data.length) {
+            console.error('Paket soal tidak ditemukan untuk pilihan audio:', selectedSet);
+            stopTimer();
+            return;
+        }
         quizIndex = 0;
         answers = [];
-        clearResult();
         renderQuiz();
+        startTimer(set.duration || QUIZ_DEFAULT_SECONDS);
     }
 
     function renderResult() {
-        var finalScore = window.FocusInFlux.getScore();
-        var finalTotal = data.length;
-        var finalMood = selectedMood || 'Belum memilih suasana';
-        document.getElementById('resultScore').textContent = finalScore;
-        document.getElementById('resultTotal').textContent = finalTotal;
-        document.getElementById('resultMood').textContent = finalMood;
+        var set = currentSet();
+        document.getElementById('resultScore').textContent = window.FocusInFlux.getScore();
+        document.getElementById('resultTotal').textContent = data.length;
+        document.getElementById('resultMood').textContent = selectedMood || set.mood || '';
     }
 
     function finishQuiz() {
+        if (current !== 'quiz') return;         /* cegah dipanggil dua kali */
+        var left = Math.max(0, Math.ceil((timerEnd - Date.now()) / 1000));
+        quizUsed = quizSeconds - left;
+        stopTimer();
         renderResult();
         go('result');
     }
@@ -354,32 +443,40 @@
             answers[quizIndex] = LETTERS[Number(btn.getAttribute('data-index'))];
 
             if (quizIndex < data.length - 1) {
-                swapToNext();
+                swapTo(quizIndex + 1);
             } else {
                 finishQuiz();
             }
         });
     });
 
-    document.getElementById('btnResultHome').addEventListener('click', function (e) {
+    elBack.addEventListener('click', function (e) {
         e.stopPropagation();
-        stopAudio();
-        resetPreview();
-        selectedMood = '';
-        clearResult();
-        go('home');
+        if (swapping || quizIndex === 0) return;
+        swapTo(quizIndex - 1);                  /* jawaban sebelumnya tetap tersimpan */
     });
+
+    /* Tombol kembali ke Home dari halaman hasil */
+    var btnResultHome = document.getElementById('btnResultHome');
+    if (btnResultHome) {
+        btnResultHome.addEventListener('click', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            stopTimer();
+            stopAudio();
+            resetPreview();
+            go('home', true);
+        });
+    }
 
     window.FocusInFlux = {
         go: go,
-        data: data,
         getAnswers: function () { return answers.slice(); },
+        getUsedSeconds: function () { return quizUsed; },
         getScore: function () {
             return data.reduce(function (sum, q, i) {
                 return sum + (q.answer && answers[i] === q.answer ? 1 : 0);
             }, 0);
         }
     };
-
-    renderQuiz();
 })();

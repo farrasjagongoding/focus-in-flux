@@ -94,27 +94,27 @@
             <div class="line line--top"></div>
             <div class="line line--bottom"></div>
             <h2 class="page-title">Pilih Audio Suasana yang Kamu inginkan</h2>
-            <button class="audio-item audio-item--1" type="button" data-audio="assets/audio/detik-jam.mp3" data-mood="Hening (Silent)">
+            <button class="audio-item audio-item--1" type="button" data-audio="assets/audio/detik-jam.mp3" data-mood="Hening (Silent)" data-set="set1">
                 <span class="audio-icon" aria-hidden="true"></span>
                 <span class="audio-label">Jam berdetak pelan</span>
             </button>
 
-            <button class="audio-item audio-item--2" type="button" data-audio="assets/audio/hujan.mp3" data-mood="Tenang (Calm)">
+            <button class="audio-item audio-item--2" type="button" data-audio="assets/audio/hujan.mp3" data-mood="Tenang (Calm)" data-set="set2">
                 <span class="audio-icon" aria-hidden="true"></span>
                 <span class="audio-label">Rintik hujan</span>
             </button>
 
-            <button class="audio-item audio-item--3" type="button" data-audio="assets/audio/tempat-kerja.mp3" data-mood="Agak Ramai (Moderate)">
+            <button class="audio-item audio-item--3" type="button" data-audio="assets/audio/tempat-kerja.mp3" data-mood="Agak Ramai (Moderate)" data-set="set3">
                 <span class="audio-icon" aria-hidden="true"></span>
                 <span class="audio-label">Aktivitas kantor</span>
             </button>
 
-            <button class="audio-item audio-item--4" type="button" data-audio="assets/audio/ramai.mp3" data-mood="Ramai (Crowded)">
+            <button class="audio-item audio-item--4" type="button" data-audio="assets/audio/ramai.mp3" data-mood="Ramai (Crowded)" data-set="set4">
                 <span class="audio-icon" aria-hidden="true"></span>
                 <span class="audio-label">Orang berdiskusi</span>
             </button>
 
-            <button class="audio-item audio-item--5" type="button" data-audio="assets/audio/jalanan.mp3" data-mood="Bising (Noisy) ">
+            <button class="audio-item audio-item--5" type="button" data-audio="assets/audio/jalanan.mp3" data-mood="Bising (Noisy) " data-set="set5">
                 <span class="audio-icon" aria-hidden="true"></span>
                 <span class="audio-label">Kemacetan di kota</span>
             </button>
@@ -140,7 +140,7 @@
                 <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 24h31M28 13l11 11-11 11"/></svg>
             </button>
 
-            <img class="character character--audio" src="assets/images/character-audio.webp" alt="">
+            <img class="character character--audio" src="assets/images/character-guide.webp" alt="">
         </section>
 
         <!-- Layar 4 Quiz -->
@@ -160,7 +160,18 @@
             <p class="quiz-number" id="quizNumber">01</p>
             <p class="quiz-total" id="quizTotal">DARI 5 SOAL</p>
             <div class="quiz-progress" id="quizProgress"></div>
-            <img class="character character--quiz" src="assets/images/character-audio.webp" alt="">
+            <p class="quiz-timer" id="quizTimer" role="timer" aria-live="off" aria-label="Sisa waktu kuis">05:00</p>
+            <button class="quiz-back" id="quizBack" type="button" aria-label="Kembali ke soal sebelumnya">
+                <svg viewBox="0 0 48 48" fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true">
+                    <path d="M40 24H9M20 13L9 24L20 35"/>
+                </svg>
+            </button>
+            <img class="character character--quiz" src="assets/images/character-guide.webp" alt="Mirah">
         </section>
 
         <!-- Layar 5 Hasil -->
